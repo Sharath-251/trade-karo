@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "TSLA",
+  "side": "buy",
+  "date": "2026-11-25",
+  "setup": "orb",
+  "entry": 368.6,
+  "entry_time": "12:10 PM",
+  "entry_bar": 31,
+  "interval": "5m",
+  "opening_range": {
+    "high": 366.52,
+    "low": 358.64,
+    "minutes": 15
+  },
+  "stop": 362.58,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 374.62,
+  "target_r": 1.0,
+  "target_label": "1R (one times the risk)",
+  "risk_per_share": 6.02,
+  "reward_risk": 1.0,
+  "flat_by": "15:55",
+  "stop_detail": "($366.52 + $358.64) / 2 = $362.58",
+  "created_at": "2026-11-26T18:37:42Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

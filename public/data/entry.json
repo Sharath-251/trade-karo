@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "TSLA",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-25",
+  "status": "triggered",
+  "time": "12:10 PM",
+  "bar_start": "12:05",
+  "bar_index": 31,
+  "price": 368.6,
+  "level": 366.52,
+  "interval": "5m",
+  "opening_range": {
+    "high": 366.52,
+    "low": 358.64,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-25T17:10:00Z",
+  "reason": "the 12:05 bar closed above the range high"
+}
