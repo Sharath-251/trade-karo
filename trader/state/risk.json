@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-25",
+  "now_new_york": "2026-11-25 12:10",
+  "paper": true,
+  "results": [
+    {
+      "index": 1,
+      "symbol": "TSLA",
+      "side": "buy",
+      "kind": "entry",
+      "amount": "8 shares",
+      "value_usd": 2948.8,
+      "entry_ref": 368.6,
+      "entry_ref_from": "plan",
+      "stop": 362.58,
+      "target": 374.62,
+      "risk_per_share": 6.02,
+      "max_loss": 48.16,
+      "reward_risk": 1.0,
+      "fingerprint": "b1d6f14e434c46dd",
+      "verdict": "PASS",
+      "reasons": [],
+      "warnings": [],
+      "info": [
+        "entry 368.60 (the plan's entry), stop 362.58, target 374.62: risk 6.02 a share",
+        "max loss $48.16 (limit $50), reward:risk 1.00 (min 1)",
+        "today before this: 0 of 3 trades, $0 of $150 daily loss"
+      ]
+    }
+  ],
+  "pass": 1,
+  "block": 0,
+  "warnings": [],
+  "cash_after": 2051.2,
+  "today": {
+    "orders_placed": 0,
+    "entries_placed": 0,
+    "loss_at_risk": 0.0,
+    "day_trades_5d": null
+  },
+  "checked_at": "2026-11-26T18:37:59Z",
+  "orders_file": "trader/orders.json"
+}
