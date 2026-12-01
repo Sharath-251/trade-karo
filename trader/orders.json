@@ -1,29 +1,29 @@
 {
   "created_by": "trader-budget",
-  "created_at": "2026-11-25T17:10:00Z",
+  "created_at": "2026-12-01T17:48:22Z",
   "status": "proposed",
   "paper": true,
   "note": "Proposals only. Nothing is placed until trader-risk passes each order and you say yes to it in the chat.",
-  "source": "trader/plan.json (TSLA orb 2026-11-25)",
+  "source": "trader/plan.json (NVDA orb 2026-12-01)",
   "orders": [
     {
-      "symbol": "TSLA",
+      "symbol": "NVDA",
       "side": "buy",
-      "qty": "8",
+      "qty": "19",
       "type": "market",
       "time_in_force": "day",
       "order_class": "bracket",
-      "take_profit_limit_price": "374.62",
-      "stop_loss_stop_price": "362.58",
-      "why": "opening-range breakout on TSLA: 8 shares, bound by your $50 max loss per trade (8 x 6.02 = $48.16 at the stop)",
+      "take_profit_limit_price": "162.35",
+      "stop_loss_stop_price": "157.27",
+      "why": "opening-range breakout on NVDA: 19 shares, bound by your $50 max loss per trade (19 x 2.54 = $48.26 at the stop)",
       "plan": {
-        "entry": 368.6,
-        "stop": 362.58,
-        "target": 374.62,
-        "risk_per_share": 6.02,
-        "max_loss": 48.16,
+        "entry": 159.81,
+        "stop": 157.27,
+        "target": 162.35,
+        "risk_per_share": 2.54,
+        "max_loss": 48.26,
         "setup": "orb",
-        "entry_time": "12:10 PM",
+        "entry_time": "10:00 AM",
         "flat_by": "15:55"
       }
     }

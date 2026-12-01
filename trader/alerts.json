@@ -24,6 +24,31 @@
       "label": "flat by close",
       "before_close": true,
       "date": "2026-11-25"
+    },
+    {
+      "id": "nvda-plan-stop",
+      "symbol": "NVDA",
+      "type": "stop",
+      "price": 157.27,
+      "note": "plan stop: opening-range midpoint",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "nvda-plan-target",
+      "symbol": "NVDA",
+      "type": "target",
+      "price": 162.35,
+      "note": "plan target: 1R (one times the risk)",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "nvda-flat-by",
+      "symbol": "NVDA",
+      "type": "time",
+      "at": "15:55",
+      "label": "flat by close",
+      "before_close": true,
+      "date": "2026-12-01"
     }
   ]
 }

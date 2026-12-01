@@ -113,6 +113,21 @@ print(json.dumps({'symbol': sym, 'interval': iv, 'bars': bars[-90:]}))
           res.end(stdout);
         });
       });
+
+      server.middlewares.use('/api/pipeline', (req, res) => {
+        const root = process.cwd();
+        const url = new URL(req.url, 'http://localhost');
+        const sym = (url.searchParams.get('symbol') || 'TSLA').replace(/[^A-Za-z0-9.-]/g, '').toUpperCase().slice(0, 10) || 'TSLA';
+        execFile('python', ['scripts/run_pipeline.py', sym], { cwd: root, timeout: 45000 }, (err, stdout, stderr) => {
+          res.setHeader('Content-Type', 'application/json');
+          if (err) {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false, error: (stderr || err.message || '').trim() }));
+            return;
+          }
+          res.end(stdout);
+        });
+      });
     },
   };
 }

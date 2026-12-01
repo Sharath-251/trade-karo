@@ -33,6 +33,7 @@ const TABS = [
 ];
 
 const PAGE_SIZE = 25;
+const QUICK_STOCKS = ['NVDA', 'AAPL', 'TSLA', 'AMD', 'MSFT', 'META', 'AMZN', 'COIN'];
 
 async function fetchJsonWithFallback(apiPath, staticPath) {
   try {
@@ -89,6 +90,13 @@ export default function App() {
   const [newsOut, setNewsOut] = useState('');
   const [pelosiOut, setPelosiOut] = useState('');
   const [runningTool, setRunningTool] = useState('');
+
+  // Dynamic stock pipeline state
+  const [tickerInput, setTickerInput] = useState('NVDA');
+  const [runningPipeline, setRunningPipeline] = useState(false);
+  const [pipelineError, setPipelineError] = useState('');
+  const [pipelineLogs, setPipelineLogs] = useState('');
+  const [showLogs, setShowLogs] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
@@ -189,6 +197,37 @@ export default function App() {
     }
   };
 
+  const runPipelineForStock = async (sym) => {
+    const clean = (sym || tickerInput || 'TSLA').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
+    if (!clean) return;
+    setTickerInput(clean);
+    setRunningPipeline(true);
+    setPipelineError('');
+    try {
+      const res = await fetch(`/api/pipeline?symbol=${encodeURIComponent(clean)}`);
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setPipelineError(json.error || `Failed to run pipeline for ${clean}`);
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        entry: json.entry ?? prev.entry,
+        plan: json.plan ?? prev.plan,
+        timemachine: json.timemachine ?? prev.timemachine,
+        orders: json.orders ?? prev.orders,
+        alerts: json.alerts ?? prev.alerts,
+        config: json.config ?? prev.config,
+      }));
+      setPipelineLogs(json.logs || '');
+      setNewsTicker(clean);
+    } catch {
+      setPipelineError('Live stock switching requires running `npm run dev` (Vite dev middleware).');
+    } finally {
+      setRunningPipeline(false);
+    }
+  };
+
   const { entry, plan, timemachine, orders, alerts, config, watchlist } = data;
   const order = orders?.orders?.[0];
   const mc = timemachine?.mc;
@@ -266,6 +305,71 @@ export default function App() {
         {/* TAB 1: OVERVIEW & TRADE PLAN */}
         {activeTab === 'overview' && (
           <>
+            {/* Stock Selector & Live Pipeline Runner */}
+            <section className="card">
+              <div className="card-header">
+                <div className="card-title-group">
+                  <Search size={18} color="#10b981" />
+                  <div>
+                    <h2 className="card-title">Select Stock to Trade ({entry?.symbol || 'TSLA'})</h2>
+                    <p className="card-subtitle">
+                      Pick any US stock to run entry, exit, Time Machine, budget sizing, risk check, and alerts live
+                    </p>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    runPipelineForStock(tickerInput);
+                  }}
+                  style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}
+                >
+                  <input
+                    type="text"
+                    className="search-input"
+                    style={{ minWidth: 130, width: 150 }}
+                    value={tickerInput}
+                    onChange={(e) => setTickerInput(e.target.value.toUpperCase())}
+                    placeholder="Enter ticker (e.g. NVDA)"
+                  />
+                  <button type="submit" className="btn btn-primary" disabled={runningPipeline}>
+                    <Play size={13} />
+                    {runningPipeline ? 'Running Pipeline...' : 'Run Pipeline'}
+                  </button>
+                  {pipelineLogs && (
+                    <button type="button" className="btn" onClick={() => setShowLogs((v) => !v)}>
+                      {showLogs ? 'Hide Logs' : 'View Logs'}
+                    </button>
+                  )}
+                </form>
+              </div>
+
+              <div className="filter-pills">
+                {QUICK_STOCKS.map((sym) => (
+                  <button
+                    key={sym}
+                    type="button"
+                    disabled={runningPipeline}
+                    className={`filter-pill ${entry?.symbol === sym ? 'active' : ''}`}
+                    onClick={() => runPipelineForStock(sym)}
+                  >
+                    {sym}
+                  </button>
+                ))}
+              </div>
+
+              {pipelineError && (
+                <p style={{ margin: 0, color: 'var(--rose)', fontSize: '12px' }}>{pipelineError}</p>
+              )}
+
+              {showLogs && pipelineLogs && (
+                <pre className="terminal-box" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                  {pipelineLogs}
+                </pre>
+              )}
+            </section>
+
             {/* KPI Strip */}
             <section className="grid-kpi">
               <div className="kpi-card">
@@ -617,6 +721,7 @@ export default function App() {
                       Dollar Vol {sortBy === 'dollarVolume' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
                     </th>
                     <th>Matched Setups</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -648,11 +753,24 @@ export default function App() {
                           })}
                         </div>
                       </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ padding: '4px 10px', fontSize: '11px' }}
+                          onClick={() => {
+                            selectTab('overview');
+                            runPipelineForStock(h.symbol);
+                          }}
+                        >
+                          Trade Plan
+                        </button>
+                      </td>
                     </tr>
                   ))}
                   {pageHits.length === 0 && (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
                         No symbols match your filter.
                       </td>
                     </tr>
