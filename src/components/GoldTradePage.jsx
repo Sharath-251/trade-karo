@@ -193,8 +193,8 @@ export default function GoldTradePage() {
             </h2>
             <p className="card-subtitle">
               {chartMode === 'tradingview'
-                ? 'Real OANDA 24h Spot Gold candles (with Pivot S/R & drawing toolbar)'
-                : '9-EMA Trend Line, Swing R/S & BUY/SELL arrows, Prev H1 H/L, Entry, SL (Max 25p), TP (Max 40p)'}
+                ? 'Real OANDA 24h Spot Gold candles (clean chart, no indicators)'
+                : 'Prev H1 H/L, Entry, SL (Max 25p), TP1 (+28p), TP2 (Max 40p)'}
             </p>
           </div>
 

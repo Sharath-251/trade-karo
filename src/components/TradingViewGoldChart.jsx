@@ -35,7 +35,6 @@ export default function TradingViewGoldChart({ symbol = 'OANDA:XAUUSD', interval
       hide_side_toolbar: false,
       hide_legend: false,
       save_image: false,
-      studies: ['STD;Pivot%1Points%1Standard'],
       support_host: 'https://www.tradingview.com',
     });
     el.appendChild(script);

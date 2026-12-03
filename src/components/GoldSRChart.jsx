@@ -1,21 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CandlestickSeries,
-  LineSeries,
   LineStyle,
   createChart,
-  createSeriesMarkers,
 } from 'lightweight-charts';
-
-function computeEma(sortedBars, period = 9) {
-  if (!sortedBars.length) return [];
-  const k = 2 / (period + 1);
-  let ema = sortedBars[0].close;
-  return sortedBars.map((b, i) => {
-    ema = i === 0 ? b.close : b.close * k + ema * (1 - k);
-    return { time: b.time, value: Number(ema.toFixed(2)) };
-  });
-}
 
 export default function GoldSRChart({ bars, analysis, timeframeLabel = 'XAUUSD M15' }) {
   const containerRef = useRef(null);
@@ -101,67 +89,7 @@ export default function GoldSRChart({ bars, analysis, timeframeLabel = 'XAUUSD M
 
     candleSeries.setData(sorted);
 
-    // 1. Trend Line (9-EMA Session Flow Trend Indicator)
-    const emaData = computeEma(sorted, 9);
-    const trendColor = analysis?.trend === 'BEARISH' ? '#fb7185' : '#38bdf8';
-    const trendSeries = chart.addSeries(LineSeries, {
-      color: trendColor,
-      lineWidth: 2,
-      priceLineVisible: false,
-      lastValueVisible: false,
-      crosshairMarkerVisible: false,
-      title: `${analysis?.trend || ''} TREND`,
-    });
-    trendSeries.setData(emaData);
-
-    // 2. Mark Swing Highs (R), Swing Lows (S), and PDF Signal Arrow on Candles
-    const markers = [];
-    for (let i = 2; i < sorted.length - 2; i++) {
-      const b = sorted[i];
-      const isSwingH =
-        b.high >= sorted[i - 1].high &&
-        b.high >= sorted[i - 2].high &&
-        b.high >= sorted[i + 1].high &&
-        b.high >= sorted[i + 2].high;
-      const isSwingL =
-        b.low <= sorted[i - 1].low &&
-        b.low <= sorted[i - 2].low &&
-        b.low <= sorted[i + 1].low &&
-        b.low <= sorted[i + 2].low;
-      if (isSwingH) {
-        markers.push({
-          time: b.time,
-          position: 'aboveBar',
-          color: '#fb7185',
-          shape: 'arrowDown',
-          text: 'R',
-        });
-      } else if (isSwingL) {
-        markers.push({
-          time: b.time,
-          position: 'belowBar',
-          color: '#34d399',
-          shape: 'arrowUp',
-          text: 'S',
-        });
-      }
-    }
-
-    if (sorted.length && analysis?.direction && analysis.direction !== 'WAIT') {
-      const last = sorted[sorted.length - 1];
-      markers.push({
-        time: last.time,
-        position: analysis.direction === 'BUY' ? 'belowBar' : 'aboveBar',
-        color: analysis.direction === 'BUY' ? '#10b981' : '#f43f5e',
-        shape: analysis.direction === 'BUY' ? 'arrowUp' : 'arrowDown',
-        text: analysis.direction,
-      });
-    }
-
-    markers.sort((a, b) => a.time - b.time);
-    createSeriesMarkers(candleSeries, markers);
-
-    // 3. Mark S/R & Trade Plan Price Lines without overlapping axis badges
+    // Mark S/R & Trade Plan Price Lines without overlapping axis badges
     const levels = analysis?.levels;
     const trade = analysis?.trade;
     const direction = analysis?.direction;
