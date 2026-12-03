@@ -233,6 +233,29 @@ def analyze_pdf_setup(m30_bars, h1_bars, m15_bars, pip_size=0.1):
         entry_price = round(cur["c"], 2)
         sl_price = round(max(cur["h"], prev_m30_high), 2)
 
+    # Page 1: Wickfill in Range / Defended Range (always provide the active trend-aligned setup)
+    else:
+        if trend == "BULLISH":
+            direction = "BUY"
+            setup_name = "WICKFILL IN RANGE (BUY)"
+            pdf_page = "Page 1"
+            entry_price = round(max(cur["c"], prev_m15_high), 2)
+            sl_price = round(min(cur["l"], prev_m30_low), 2)
+            entry_rule = (
+                f"Inside M30/H1 range (${prev_m30_low:.2f}-${prev_m30_high:.2f}) with BULLISH flow. "
+                f"Enter BUY on next candle flip after bottom wick formed (or break above ${prev_m15_high:.2f})."
+            )
+        else:
+            direction = "SELL"
+            setup_name = "WICKFILL IN RANGE (SELL)"
+            pdf_page = "Page 1"
+            entry_price = round(min(cur["c"], prev_m15_low), 2)
+            sl_price = round(max(cur["h"], prev_m30_high), 2)
+            entry_rule = (
+                f"Inside M30/H1 range (${prev_m30_low:.2f}-${prev_m30_high:.2f}) with BEARISH flow. "
+                f"Enter SELL on next candle flip after top wick formed (or break below ${prev_m15_low:.2f})."
+            )
+
     # User + PDF Risk & TP Rules:
     # - Max Loss (SL) = 25 pips ($2.50 on Gold where 1 pip = $0.10)
     # - BE at +15 pips ($1.50)
@@ -284,9 +307,38 @@ def analyze_pdf_setup(m30_bars, h1_bars, m15_bars, pip_size=0.1):
     if direction == "WAIT":
         verdict = "WAIT FOR SETUP CONFIRMATION"
     elif blockers:
-        verdict = "NO TRADE (" + "; ".join(blockers) + ")"
+        verdict = "CAUTION (" + "; ".join(blockers) + ")"
     else:
         verdict = f"{direction} TRADE VALID ({clean_range_pips}P CLEAN RANGE)"
+
+    # Always build both Next BUY and Next SELL plans according to PDF (Max 25p SL, up to 40p TP)
+    buy_entry = round(prev_m30_high + 0.1, 2) if cur["c"] < prev_m30_high else round(cur["h"] + 0.1, 2)
+    buy_sl_raw = round(abs(buy_entry - prev_m30_low) / pip_size, 1)
+    buy_sl_pips = min(buy_sl_raw, max_sl_pips)
+    buy_plan = {
+        "direction": "BUY",
+        "trigger": f"M30/M15 close or flip above ${buy_entry:.2f}",
+        "entry": buy_entry,
+        "sl": round(buy_entry - buy_sl_pips * pip_size, 2),
+        "slPips": buy_sl_pips,
+        "beTrigger": round(buy_entry + 15 * pip_size, 2),
+        "tp1": round(buy_entry + 28 * pip_size, 2),
+        "tp2": round(buy_entry + 40 * pip_size, 2),
+    }
+
+    sell_entry = round(prev_m30_low - 0.1, 2) if cur["c"] > prev_m30_low else round(cur["l"] - 0.1, 2)
+    sell_sl_raw = round(abs(prev_m30_high - sell_entry) / pip_size, 1)
+    sell_sl_pips = min(sell_sl_raw, max_sl_pips)
+    sell_plan = {
+        "direction": "SELL",
+        "trigger": f"M30/M15 close or flip below ${sell_entry:.2f}",
+        "entry": sell_entry,
+        "sl": round(sell_entry + sell_sl_pips * pip_size, 2),
+        "slPips": sell_sl_pips,
+        "beTrigger": round(sell_entry - 15 * pip_size, 2),
+        "tp1": round(sell_entry - 28 * pip_size, 2),
+        "tp2": round(sell_entry - 40 * pip_size, 2),
+    }
 
     return {
         "trend": trend,
@@ -305,6 +357,8 @@ def analyze_pdf_setup(m30_bars, h1_bars, m15_bars, pip_size=0.1):
         "cleanRangePips": clean_range_pips,
         "cleanUpPips": clean_up_pips,
         "cleanDownPips": clean_down_pips,
+        "buyPlan": buy_plan,
+        "sellPlan": sell_plan,
         "levels": {
             "prevH1High": prev_h1_high,
             "prevH1Low": prev_h1_low,

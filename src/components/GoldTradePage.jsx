@@ -380,6 +380,33 @@ export default function GoldTradePage() {
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 <strong>M.Risk:</strong> {analysis.mRisk}
               </p>
+
+              {analysis.buyPlan && analysis.sellPlan && (
+                <div className="kv-grid" style={{ paddingTop: '4px' }}>
+                  <div className="kv-item" style={{ borderColor: 'rgba(16, 185, 129, 0.35)' }}>
+                    <span className="kv-label" style={{ color: 'var(--emerald)' }}>
+                      Next BUY Trigger
+                    </span>
+                    <span className="kv-val" style={{ fontSize: '12px' }}>
+                      Entry ${analysis.buyPlan.entry.toFixed(2)} | SL ${analysis.buyPlan.sl.toFixed(2)} ({analysis.buyPlan.slPips}p)
+                    </span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      TP1 ${analysis.buyPlan.tp1.toFixed(2)} | TP2 ${analysis.buyPlan.tp2.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="kv-item" style={{ borderColor: 'rgba(244, 63, 94, 0.35)' }}>
+                    <span className="kv-label" style={{ color: 'var(--rose)' }}>
+                      Next SELL Trigger
+                    </span>
+                    <span className="kv-val" style={{ fontSize: '12px' }}>
+                      Entry ${analysis.sellPlan.entry.toFixed(2)} | SL ${analysis.sellPlan.sl.toFixed(2)} ({analysis.sellPlan.slPips}p)
+                    </span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      TP1 ${analysis.sellPlan.tp1.toFixed(2)} | TP2 ${analysis.sellPlan.tp2.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              )}
             </>
           ) : (
             <p style={{ margin: 0, color: 'var(--text-muted)' }}>Loading trade setup...</p>
